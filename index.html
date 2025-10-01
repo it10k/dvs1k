@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Virtual Device OS</title>
+    <style>
+        :root {
+            --primary-color: #4285f4;
+            --secondary-color: #34a853;
+            --danger-color: #ea4335;
+            --warning-color: #fbbc05;
+            --dark-color: #202124;
+            --light-color: #f8f9fa;
+            --gray-color: #5f6368;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark-color);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .device-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: var(--border-radius);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: var(--light-color);
+            padding: 20px;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+        
+        .sidebar-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--gray-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .info-label {
+            color: var(--gray-color);
+            font-weight: 500;
+        }
+        
+        .info-value {
+            font-weight: 600;
+        }
+        
+        .ip-details {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .ip-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .device-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f5f5f5;
+            overflow: hidden;
+        }
+        
+        .browser-window {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            margin: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+        
+        .browser-header {
+            background: #f1f1f1;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .browser-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .browser-button {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .browser-button.close {
+            background-color: var(--danger-color);
+        }
+        
+        .browser-button.minimize {
+            background-color: var(--warning-color);
+        }
+        
+        .browser-button.maximize {
+            background-color: var(--secondary-color);
+        }
+        
+        .browser-url-bar {
+            flex: 1;
+            margin: 0 15px;
+            padding: 8px 15px;
+            background-color: white;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--gray-color);
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+        }
+        
+        .browser-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .search-container {
+            padding: 20px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .search-box {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid #ddd;
+            border-radius: 24px 0 0 24px;
+            font-size: 16px;
+            outline: none;
+            box-shadow: 0 1px 6px rgba(32, 33, 36, 0.1);
+        }
+        
+        .search-box button {
+            padding: 12px 25px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0 24px 24px 0;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        
+        .search-box button:hover {
+            background: #3367d6;
+        }
+        
+        .quick-links {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .quick-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .quick-link:hover {
+            transform: translateY(-3px);
+        }
+        
+        .link-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--light-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .link-name {
+            font-size: 12px;
+            color: var(--gray-color);
+        }
+        
+        .browser-frame {
+            flex: 1;
+            border: none;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            padding: 15px 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .primary-btn {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .secondary-btn {
+            background: var(--light-color);
+            color: var(--dark-color);
+        }
+        
+        .primary-btn:hover {
+            background: #3367d6;
+        }
+        
+        .secondary-btn:hover {
+            background: #e8eaed;
+        }
+        
+        .status-bar {
+            background: var(--dark-color);
+            color: white;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .device-screen {
+                height: 60vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">V</div>
+                <h1>Virtual Device OS</h1>
+            </div>
+            <div class="device-controls">
+                <button class="control-btn" id="minimize-btn">Minimize</button>
+                <button class="control-btn" id="refresh-btn">Refresh</button>
+                <button class="control-btn" id="settings-btn">Settings</button>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <h2 class="sidebar-title">Device Information</h2>
+                    <div class="info-card">
+                        <div class="info-item">
+                            <span class="info-label">Operating System</span>
+                            <span class="info-value" id="os">Android 13</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Device Model</span>
+                            <span class="info-value" id="model">Google Pixel 7</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Screen Resolution</span>
+                            <span class="info-value" id="resolution">1080x2400</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Browser</span>
+                            <span class="info-value" id="browser">Chrome 112</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">User Agent</span>
+                            <span class="info-value" id="user-agent">Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h2 class="sidebar-title">Network Information</h2>
+                    <div class="ip-details">
+                        <div class="ip-item">
+                            <span class="info-label">IP Address</span>
+                            <span class="info-value" id="ip">192.168.1.105</span>
+                        </div>
+                        <div class="ip-item">
+                            <span class="info-label">ISP</span>
+                            <span class="info-value" id="isp">Comcast Cable</span>
+                        </div>
+                        <div class="ip-item">
+                            <span class="info-label">Location</span>
+                            <span class="info-value" id="location">New York, US</span>
+                        </div>
+                        <div class="ip-item">
+                            <span class="info-label">Timezone</span>
+                            <span class="info-value" id="timezone">EST (UTC-5)</span>
+                        </div>
+                        <div class="ip-item">
+                            <span class="info-label">Connection Type</span>
+                            <span class="info-value" id="connection-type">Broadband</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h2 class="sidebar-title">Device Actions</h2>
+                    <div class="action-buttons">
+                        <button class="action-btn primary-btn" id="change-ip">
+                            <span>Change IP</span>
+                        </button>
+                        <button class="action-btn secondary-btn" id="change-device">
+                            <span>Change Device</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="device-screen">
+                <div class="browser-window">
+                    <div class="browser-header">
+                        <div class="browser-buttons">
+                            <div class="browser-button close"></div>
+                            <div class="browser-button minimize"></div>
+                            <div class="browser-button maximize"></div>
+                        </div>
+                        <div class="browser-url-bar" id="current-url">https://www.google.com</div>
+                    </div>
+                    
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input type="text" id="search-input" placeholder="Search Google or enter website address">
+                            <button id="search-button">Search</button>
+                        </div>
+                        <div class="quick-links">
+                            <div class="quick-link" data-url="https://www.google.com">
+                                <div class="link-icon">G</div>
+                                <span class="link-name">Google</span>
+                            </div>
+                            <div class="quick-link" data-url="https://www.youtube.com">
+                                <div class="link-icon">Y</div>
+                                <span class="link-name">YouTube</span>
+                            </div>
+                            <div class="quick-link" data-url="https://www.facebook.com">
+                                <div class="link-icon">F</div>
+                                <span class="link-name">Facebook</span>
+                            </div>
+                            <div class="quick-link" data-url="https://www.amazon.com">
+                                <div class="link-icon">A</div>
+                                <span class="link-name">Amazon</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="browser-content">
+                        <iframe class="browser-frame" id="browser-frame" src="https://www.google.com" frameborder="0"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <span>Virtual Device OS v2.1</span>
+            </div>
+            <div class="status-item">
+                <span id="current-time">12:30 PM</span>
+            </div>
+            <div class="status-item">
+                <span>Battery: 85%</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Device data for simulation
+        const androidDevices = [
+            { 
+                os: "Android 13", 
+                model: "Google Pixel 7", 
+                resolution: "1080x2400", 
+                browser: "Chrome 112",
+                userAgent: "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Mobile Safari/537.36"
+            },
+            { 
+                os: "Android 12", 
+                model: "Samsung Galaxy S22", 
+                resolution: "1080x2340", 
+                browser: "Chrome 111",
+                userAgent: "Mozilla/5.0 (Linux; Android 12; SM-S901B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Mobile Safari/537.36"
+            },
+            { 
+                os: "Android 11", 
+                model: "OnePlus 9", 
+                resolution: "1080x2400", 
+                browser: "Chrome 110",
+                userAgent: "Mozilla/5.0 (Linux; Android 11; KB2003) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Mobile Safari/537.36"
+            }
+        ];
+        
+        const windowsDevices = [
+            { 
+                os: "Windows 11", 
+                model: "Dell XPS 13", 
+                resolution: "1920x1200", 
+                browser: "Chrome 112",
+                userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Safari/537.36"
+            },
+            { 
+                os: "Windows 10", 
+                model: "HP Spectre x360", 
+                resolution: "3840x2160", 
+                browser: "Edge 112",
+                userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Safari/537.36 Edg/112.0.100.0"
+            },
+            { 
+                os: "Windows 10", 
+                model: "Microsoft Surface Laptop 4", 
+                resolution: "2256x1504", 
+                browser: "Firefox 111",
+                userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:111.0) Gecko/20100101 Firefox/111.0"
+            }
+        ];
+        
+        // IP address data
+        const ispProviders = ["Comcast Cable", "AT&T", "Verizon Fios", "Spectrum", "Cox Communications"];
+        const locations = [
+            { city: "New York", state: "NY", country: "US", timezone: "EST (UTC-5)" },
+            { city: "Los Angeles", state: "CA", country: "US", timezone: "PST (UTC-8)" },
+            { city: "Chicago", state: "IL", country: "US", timezone: "CST (UTC-6)" },
+            { city: "Miami", state: "FL", country: "US", timezone: "EST (UTC-5)" },
+            { city: "London", state: "", country: "UK", timezone: "GMT (UTC+0)" },
+            { city: "Tokyo", state: "", country: "Japan", timezone: "JST (UTC+9)" }
+        ];
+        const connectionTypes = ["Broadband", "Fiber", "Cable", "DSL", "Mobile"];
+        
+        // Generate a random IP address
+        function generateIP() {
+            return `${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+        }
+        
+        // Generate random network details
+        function generateNetworkDetails() {
+            const isp = ispProviders[Math.floor(Math.random() * ispProviders.length)];
+            const location = locations[Math.floor(Math.random() * locations.length)];
+            const connectionType = connectionTypes[Math.floor(Math.random() * connectionTypes.length)];
+            
+            return {
+                ip: generateIP(),
+                isp: isp,
+          
